@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Citas Médicas</title>
+    <link rel="stylesheet" href="css.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Sistema de Gestión de Citas Médicas</h1>
+            <p>Administración eficiente de citas, médicos y pacientes</p>
+        </div>
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchTab('dashboard')">Dashboard</button>
+            <button class="nav-tab" onclick="switchTab('medicos')">Médicos</button>
+            <button class="nav-tab" onclick="switchTab('pacientes')">Pacientes</button>
+            <button class="nav-tab" onclick="switchTab('citas')">Citas</button>
+            <button class="nav-tab" onclick="switchTab('agenda')">Agenda</button>
+        </div>
+        <div class="content">
+            <div id="dashboard" class="tab-content active">
+                <h2>Panel de Control</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3 id="totalMedicos">0</h3>
+                        <p>Médicos Activos</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="totalPacientes">0</h3>
+                        <p>Pacientes Registrados</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="citasHoy">0</h3>
+                        <p>Citas Hoy</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="citasSemana">0</h3>
+                        <p>Citas Esta Semana</p>
+                    </div>
+                </div>
+                <h3>Citas de Hoy</h3>
+                <div id="citasHoyLista"></div>
+            </div>
+            <div id="medicos" class="tab-content">
+                <h2>Gestión de Médicos</h2>
+                <button class="btn btn-primary" onclick="abrirModalMedico()"> Agregar Médico</button>
+                <div class="search-box">
+                    <input type="text" id="searchMedico" placeholder="Buscar por nombre o especialidad..." onkeyup="buscarMedicos()">
+                    <button class="btn btn-secondary" onclick="buscarMedicos()"> Buscar</button>
+                </div>
+                <div class="table-container">
+                    <table id="tablaMedicos">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Especialidad</th>
+                                <th>Consultorio</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="pacientes" class="tab-content">
+                <h2>Gestión de Pacientes</h2>
+                <button class="btn btn-primary" onclick="abrirModalPaciente()">Agregar Paciente</button>
+                <div class="search-box">
+                    <input type="text" id="searchPaciente" placeholder="Buscar por nombre o teléfono..." onkeyup="buscarPacientes()">
+                    <button class="btn btn-secondary" onclick="buscarPacientes()">Buscar</button>
+                </div>
+                <div class="table-container">
+                    <table id="tablaPacientes">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Teléfono</th>
+                                <th>Citas Realizadas</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="citas" class="tab-content">
+                <h2>Gestión de Citas</h2>
+                <button class="btn btn-primary" onclick="abrirModalCita()">Agendar Cita</button>
+                <div class="search-box">
+                    <select id="filtroCitaMedico" onchange="filtrarCitas()">
+                        <option value="">Todos los médicos</option>
+                    </select>
+                    <select id="filtroCitaEstado" onchange="filtrarCitas()">
+                        <option value="">Todos los estados</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="confirmada">Confirmada</option>
+                        <option value="cancelada">Cancelada</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table id="tablaCitas">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fecha</th>
+                                <th>Hora</th>
+                                <th>Médico</th>
+                                <th>Paciente</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="agenda" class="tab-content">
+                <h2>Agenda Semanal</h2>
+                <div class="search-box">
+                    <select id="agendaMedico" onchange="cargarAgendaSemanal()">
+                        <option value="">Seleccione un médico</option>
+                    </select>
+                    <input type="date" id="agendaFecha" onchange="cargarAgendaSemanal()">
+                </div>
+                <div id="calendarioSemanal"></div>
+            </div>
+        </div>
+    </div>
+    <div id="modalMedico" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="tituloModalMedico">Agregar Médico</h2>
+                <span class="close-modal" onclick="cerrarModalMedico()">&times;</span>
+            </div>
+            <div id="alertMedico"></div>
+            <form onsubmit="guardarMedico(event)">
+                <input type="hidden" id="medicoId">
+                <div class="form-group">
+                    <label>Nombre Completo *</label>
+                    <input type="text" id="medicoNombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Especialidad *</label>
+                    <input type="text" id="medicoEspecialidad" required>
+                </div>
+                <div class="form-group">
+                    <label>Número de Consultorio *</label>
+                    <input type="text" id="medicoConsultorio" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <button type="button" class="btn btn-secondary" onclick="cerrarModalMedico()">Cancelar</button>
+            </form>
+        </div>
+    </div>
+    <div id="modalPaciente" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="tituloModalPaciente">Agregar Paciente</h2>
+                <span class="close-modal" onclick="cerrarModalPaciente()">&times;</span>
+            </div>
+            <div id="alertPaciente"></div>
+            <form onsubmit="guardarPaciente(event)">
+                <input type="hidden" id="pacienteId">
+                <div class="form-group">
+                    <label>Nombre Completo *</label>
+                    <input type="text" id="pacienteNombre" required>
+                </div>
+                <div class="form-group">
+                    <label>Teléfono *</label>
+                    <input type="tel" id="pacienteTelefono" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <button type="button" class="btn btn-secondary" onclick="cerrarModalPaciente()">Cancelar</button>
+            </form>
+        </div>
+    </div>
+    <div id="modalCita" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="tituloModalCita">Agendar Cita</h2>
+                <span class="close-modal" onclick="cerrarModalCita()">&times;</span>
+            </div>
+            <div id="alertCita"></div>
+            <form onsubmit="guardarCita(event)">
+                <input type="hidden" id="citaId">
+                <div class="form-group">
+                    <label>Médico *</label>
+                    <select id="citaMedico" required onchange="cargarHorariosDisponibles()">
+                        <option value="">Seleccione un médico</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Paciente *</label>
+                    <select id="citaPaciente" required>
+                        <option value="">Seleccione un paciente</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Fecha *</label>
+                    <input type="date" id="citaFecha" required onchange="cargarHorariosDisponibles()">
+                </div>
+                <div class="form-group">
+                    <label>Horarios Disponibles</label>
+                    <div id="horariosDisponibles" class="time-slots"></div>
+                    <input type="hidden" id="citaHora" required>
+                </div>
+                <div class="form-group">
+                    <label>Motivo de la Consulta</label>
+                    <textarea id="citaMotivo" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">📅 Agendar</button>
+                <button type="button" class="btn btn-secondary" onclick="cerrarModalCita()">Cancelar</button>
+            </form>
+        </div>
+    </div>
+    <script src="js.js"></script>
+</body>
+</html>
